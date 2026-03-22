@@ -12,7 +12,6 @@ import cz.raixo.blocks.gui.listener.GuiListener;
 import cz.raixo.blocks.gui.meta.GuiMeta;
 import cz.raixo.blocks.gui.refresher.GuiRefresher;
 import cz.raixo.blocks.gui.type.InventoryType;
-import net.kyori.adventure.platform.bukkit.BukkitComponentSerializer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
@@ -36,8 +35,7 @@ public class Gui<T extends GuiFiller<T>> implements InventoryHolder {
     private static Plugin plugin;
     private static final Executor DEFAULT_EXECUTOR = Executors.newCachedThreadPool();
     private static final ItemStack AIR = new ItemStack(Material.AIR);
-    public static final LegacyComponentSerializer COMPONENT_SERIALIZER = BukkitComponentSerializer.legacy();
-    public static final ScheduledExecutorService SCHEDULER = Executors.newSingleThreadScheduledExecutor();
+    private static final LegacyComponentSerializer COMPONENT_SERIALIZER = LegacyComponentSerializer.legacyAmpersand();    public static final ScheduledExecutorService SCHEDULER = Executors.newSingleThreadScheduledExecutor();
     public static void enable(Plugin plugin) {
         if (Gui.plugin != null) return;
         plugin.getServer().getPluginManager().registerEvents(new GuiListener(), plugin);
@@ -70,8 +68,7 @@ public class Gui<T extends GuiFiller<T>> implements InventoryHolder {
         this.meta = meta.withParent(this);
         this.refresher = new GuiRefresher(this);
         this.executor = executor;
-        this.inventory = meta.getType().create(this, COMPONENT_SERIALIZER.serialize(meta.getTitle()));
-    }
+        this.inventory = meta.getType().create(this, COMPONENT_SERIALIZER.serialize(meta.getTitle()));    }
 
     public Gui(GuiMeta<T> meta) {
         this(meta, DEFAULT_EXECUTOR);

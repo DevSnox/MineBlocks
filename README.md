@@ -2,6 +2,18 @@
 
 MineBlocks is a minecraft plugin for spigot which allows you to create blocks and reward players after breaking it
 
+
+## Integrations
+
+### Hologram Plugins
+
+⚠️ Experimental – FancyHolograms support is incomplete and may behave differently than DecentHolograms.
+
+| Feature                    | DecentHolograms | FancyHolograms |
+|---------------------------|------------------|----------------|
+| Multiple lines            | Yes              | Yes            |
+| Item/icon support         | Yes              | No             |
+
 ## Modification
 
 You are free to modify the plugin yourself, but you MUST FOLLOW THE LICENCE, that is also present in this repository

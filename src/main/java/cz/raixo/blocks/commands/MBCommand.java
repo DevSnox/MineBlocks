@@ -18,12 +18,12 @@ import cz.raixo.blocks.menu.edit.EditMenu;
 import cz.raixo.blocks.util.VersionUtil;
 import cz.raixo.blocks.util.color.Colors;
 import de.themoep.minedown.adventure.MineDown;
-import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
@@ -44,7 +44,7 @@ import java.util.stream.Collectors;
 @CommandPermission("mb.admin")
 public class MBCommand extends BaseCommand {
 
-    public static void showHologram(Audience audience, MineBlock block) {
+    public static void showHologram(CommandSender sender, MineBlock block) {
         String blockId = block.getId();
         Component message = MineDown.parse("&#2C74B3&Hologram of block " + blockId + ":");
 
@@ -73,7 +73,7 @@ public class MBCommand extends BaseCommand {
                                         .clickEvent(ClickEvent.suggestCommand("/mb hologram addline " + blockId + " "))
                         );
 
-        audience.sendMessage(message);
+        sender.sendMessage(LegacyComponentSerializer.legacySection().serialize(message));
     }
 
     private final MineBlocksPlugin plugin;
@@ -319,7 +319,7 @@ public class MBCommand extends BaseCommand {
                                 Colors.send(sender,
                                         "#2C74B3Line was updated!"
                                 );
-                                showHologram(plugin.getBukkitAudiences().sender(sender), block);
+                                showHologram(sender, block);
                                 saveBlock(block);
                             } else Colors.send(sender, "#DF2E38Line with number "+ line +" is not present!");
                         },
@@ -342,7 +342,7 @@ public class MBCommand extends BaseCommand {
                                 Colors.send(sender,
                                         "#2C74B3Line was removed!"
                                 );
-                                showHologram(plugin.getBukkitAudiences().sender(sender), block);
+                                showHologram(sender, block);
                                 saveBlock(block);
                             } else Colors.send(sender, "#DF2E38Line with number "+ line +" is not present!");
                         },
@@ -363,7 +363,7 @@ public class MBCommand extends BaseCommand {
                             Colors.send(sender,
                                     "#2C74B3Line was inserted!"
                             );
-                            showHologram(plugin.getBukkitAudiences().sender(sender), block);
+                            showHologram(sender, block);
                             saveBlock(block);
                         },
                         () -> Colors.send(sender, "#DF2E38Block with name "+ name +" was not found!")
@@ -377,7 +377,7 @@ public class MBCommand extends BaseCommand {
     public void show(CommandSender sender, @Single String name) {
         Optional.ofNullable(plugin.getBlockRegistry().get(name))
                 .ifPresentOrElse(
-                        block -> showHologram(plugin.getBukkitAudiences().sender(sender), block),
+                        block -> showHologram(sender, block),
                         () -> Colors.send(sender, "#DF2E38Block with name "+ name +" was not found!")
                 );
     }

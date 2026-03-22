@@ -5,6 +5,7 @@ import cz.raixo.blocks.integration.afkplus.AfkPlusIntegration;
 import cz.raixo.blocks.integration.cmi.CMIIntegration;
 import cz.raixo.blocks.integration.dh.DHIntegration;
 import cz.raixo.blocks.integration.essentials.EssIntegration;
+import cz.raixo.blocks.integration.fancyholograms.FancyHologramIntegration;
 import cz.raixo.blocks.integration.luckperms.LPIntegration;
 import cz.raixo.blocks.integration.models.afk.AfkProvider;
 import cz.raixo.blocks.integration.models.hologram.HologramProvider;
@@ -36,6 +37,7 @@ public class IntegrationManager implements PlaceholderProvider {
         INTEGRATION_REGISTRY.put(UltraAfkIntegration.PLUGIN_NAME, UltraAfkIntegration::new);
         INTEGRATION_REGISTRY.put(AfkPlusIntegration.PLUGIN_NAME, AfkPlusIntegration::new);
         INTEGRATION_REGISTRY.put(PAPIIntegration.PLUGIN_NAME, PAPIIntegration::new);
+        INTEGRATION_REGISTRY.put(FancyHologramIntegration.PLUGIN_NAME, FancyHologramIntegration::new);
     }
 
     private class ListAfkProvider implements AfkProvider {

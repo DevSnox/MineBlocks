@@ -2,6 +2,7 @@ package cz.raixo.blocks.gui.itemstack;
 
 import cz.raixo.blocks.gui.Gui;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -17,6 +18,10 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 public class ItemStackBuilder {
+
+
+    private static final LegacyComponentSerializer COMPONENT_SERIALIZER =
+            LegacyComponentSerializer.legacySection();
 
     public static ItemStackBuilder create(Material material) {
         return new ItemStackBuilder(new ItemStack(material));
@@ -41,7 +46,7 @@ public class ItemStackBuilder {
     public ItemStackBuilder withName(Component name) {
         ItemMeta meta = itemStack.getItemMeta();
         assert meta != null;
-        meta.setDisplayName(Gui.COMPONENT_SERIALIZER.serialize(name));
+        meta.setDisplayName(COMPONENT_SERIALIZER.serialize(name));
         itemStack.setItemMeta(meta);
         return this;
     }
@@ -53,7 +58,7 @@ public class ItemStackBuilder {
     public ItemStackBuilder withLore(List<Component> lore) {
         ItemMeta meta = itemStack.getItemMeta();
         assert meta != null;
-        meta.setLore(lore.stream().map(Gui.COMPONENT_SERIALIZER::serialize).collect(Collectors.toList()));
+        meta.setLore(lore.stream().map(COMPONENT_SERIALIZER::serialize).collect(Collectors.toList()));
         itemStack.setItemMeta(meta);
         return this;
     }
@@ -102,7 +107,7 @@ public class ItemStackBuilder {
     public ItemStackBuilder shiny() {
         return
                 addItemFlags(ItemFlag.HIDE_ENCHANTS)
-                        .withEnchantment(Enchantment.DURABILITY, 1);
+                        .withEnchantment(Enchantment.UNBREAKING, 1);
 
     }
 
