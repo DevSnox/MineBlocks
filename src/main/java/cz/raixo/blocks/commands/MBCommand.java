@@ -2,6 +2,7 @@ package cz.raixo.blocks.commands;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
+import cz.raixo.blocks.BlockRegistry;
 import cz.raixo.blocks.MineBlocksPlugin;
 import cz.raixo.blocks.block.MineBlock;
 import cz.raixo.blocks.block.cooldown.BlockCoolDown;
@@ -265,38 +266,17 @@ public class MBCommand extends BaseCommand {
                 .ifPresentOrElse(
                         block -> Colors.send(sender, "#DF2E38Block with name "+ name +" already exists!"),
                         () -> {
-                            MineBlock block = new MineBlock(plugin);
-                            block.setId(name);
-                            block.setLocation(sender.getLocation().getBlock().getLocation());
-                            block.setType(new BlockType(block, Material.DIAMOND_BLOCK));
-                            block.setHealth(new BlockHealth(block, 100));
-                            block.setHologram(new BlockHologram(block, null, List.of(
-                                    "#ICON: %type%",
-                                    "#2C74B3&lMINE BLOCKS",
-                                    "#2C74B3&lᴛᴏᴘ",
-                                    "&7%player_1% &8- #2C74B3%player_1_breaks%",
-                                    "&7%player_2% &8- #2C74B3%player_2_breaks%",
-                                    "&7%player_3% &8- #2C74B3%player_3_breaks%",
-                                    "#2C74B3%health%/%max_health%",
-                                    "&7Break to get reward",
-                                    "&c%timeout%"
-                            )));
-                            block.setCoolDown(new BlockCoolDown(block, -1, null, ""));
-                            block.setResetOptions(new ResetOptions(block, false, -1, ""));
-                            block.setMessages(new BlockMessages("&7Block was destroyed\n&7Your breaks: %breaks%"));
-                            block.setRewards(new BlockRewards(block, new LinkedList<>(), new LinkedList<>()));
-                            block.setRequiredTool(new RequiredTool(
-                                    new LinkedList<>(),
-                                    Result.ALLOWED,
-                                    new HashMap<>(),
-                                    Result.ALLOWED,
-                                    new LinkedList<>(),
-                                    Result.ALLOWED
-                            ));
+                            BlockRegistry registry = plugin.getBlockRegistry();
+
+                            MineBlock template = registry.getTemplate();
+                            MineBlock block = plugin.getBlockFactory()
+                                    .createFromTemplate(template, name, sender.getLocation().getBlock().getLocation());
+
                             plugin.getBlockRegistry().register(block);
                             BlocksConfig blocksConfig = plugin.getConfiguration().getBlocksConfig();
                             blocksConfig.setBlock(block);
                             plugin.saveConfiguration();
+
                             Colors.send(sender,
                                     "#2C74B3Block "+ name +" was created! You can edit by using /mb edit " + name
                             );

@@ -2,6 +2,8 @@ package cz.raixo.blocks;
 
 import cz.raixo.blocks.block.MineBlock;
 import cz.raixo.blocks.config.blocks.BlocksConfig;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.SneakyThrows;
 import org.bukkit.Location;
 
@@ -17,6 +19,9 @@ public class BlockRegistry {
 
     private final Map<String, MineBlock> blockMap = new ConcurrentHashMap<>();
     private final Map<Location, MineBlock> blockByLocation = new ConcurrentHashMap<>();
+
+    @Getter @Setter
+    private MineBlock template;
 
     public void changeId(MineBlock mineBlock, String id) {
         BlocksConfig config = mineBlock.getPlugin().getConfiguration().getBlocksConfig();

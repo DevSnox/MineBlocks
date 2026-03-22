@@ -10,9 +10,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Predicate;
 
 @Getter
@@ -54,4 +52,14 @@ public class RequiredTool implements Predicate<ItemStack> {
         return true;
     }
 
+    public RequiredTool copy() {
+        return new RequiredTool(
+                new LinkedList<>(this.materialFilters),
+                this.materialDefault,
+                new HashMap<>(this.enchantmentFilters),
+                this.enchantmentDefault,
+                new LinkedList<>(this.nameFilters),
+                this.nameDefault
+        );
+    }
 }

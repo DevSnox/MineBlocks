@@ -1,113 +1,152 @@
 lang:
   top:
-    nobody: "&cNobody"
-    nobody-breaks: "0"
+    nobody: '&cNobody'
+    nobody-breaks: '0'
+
   timeout:
-    message: "%time%"
+    message: '%time%'
     max-units: 2
     units:
-      hour: " hour"
-      hours: " hours"
-      minute: " minute"
-      minutes: " minutes"
-      second: " second"
-      seconds: " seconds"
+      hour: ' hour'
+      hours: ' hours'
+      minute: ' minute'
+      minutes: ' minutes'
+      second: ' second'
+      seconds: ' seconds'
+
   status:
-    timeout: "&cYou can't destroy the block now!"
-    afk: "&cYou are AFK!"
-    no-permission: "&cYou don't have permission to break this block!"
-    invalid-tool: "&cYou can't use this tool to break this block!"
+    timeout: '&cYou can''t destroy the block now!'
+    afk: '&cYou are AFK!'
+    no-permission: '&cYou don''t have permission to break this block!'
+    invalid-tool: '&cYou can''t use this tool to break this block!'
+
 options:
   afk-integration-enabled: false
-  notification-type: ACTIONBAR # ACTIONBAR or CHAT
-  block-break-limit: 20 # Global/default block break limit in milliseconds
-  hologram-update-interval: -1 # Hologram update interval in ticks, -1 for instant update
+  notification-type: ACTIONBAR
+  block-break-limit: 20
+  hologram-update-interval: -1
   offline-rewards: true
+
 blocks:
-  example:
-    location: # Location of the block
-      world: "world_name"
+  # Default template used by /mb create <name>
+  # Keep this block valid and simple.
+  # Important: world must be a REAL loaded world, otherwise the template will not load.
+  _template:
+    location:
+      world: world
       x: 0
       y: 100
       z: 0
-    type: GOLD_BLOCK # Other types are listed here https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+
+    # Physical block material placed in the world
+    type: GOLD_BLOCK
+
+    # Logical health of the mine block
     health: 100
+
     hologram:
       offset:
         x: 0
         y: 0
         z: 0
+
+      # Keep colors with (&) annotations when using FancyHolograms
+      # '#ICON: %type%' only works properly with DecentHolograms, not FancyHolograms.
       lines:
-        - '#ICON: %type%'
-        - '#2C74B3&lMINE BLOCKS'
-        - '#2C74B3&lᴛᴏᴘ'
-        - '&7%player_1% &8- #2C74B3%player_1_breaks%'
-        - '&7%player_2% &8- #2C74B3%player_2_breaks%'
-        - '&7%player_3% &8- #2C74B3%player_3_breaks%'
-        - '#2C74B3%health%/%max_health%'
+        - '&9&lMINE BLOCKS'
+        - '&9&lTOP'
+        - '&7%player_1% &8- &9%player_1_breaks%'
+        - '&7%player_2% &8- &9%player_2_breaks%'
+        - '&7%player_3% &8- &9%player_3_breaks%'
+        - '&9%health%&8/&9%max_health%'
         - '&7Break to get reward'
         - '&c%timeout%'
-    permission: ""
-    break-limit: 20 # Block break limit in milliseconds
+
+    # Leave empty if no permission is required
+    permission: ''
+
+    # Per-block hit delay in milliseconds
+    break-limit: 20
+
     timeout:
-      time: 60 # Timeout in seconds
+      # Time after block is broken until respawn
+      time: 60
+
+      # Material used while block is on cooldown
       type: BEDROCK
-      respawn: "&7Block was respawned!"
+
+      # Message shown when block respawns
+      respawn: '&7Block was respawned!'
+
     messages:
       break:
-        - "&7Block was destroyed"
-        - "&7Your breaks: %breaks%"
+        - '&7Block was destroyed'
+        - '&7Your breaks: %breaks%'
+
     reset:
-      inactive: # When nobody mines the block for this amount of seconds, it will automatically reset
+      # Reset the block on restart
+      onrestart: true
+
+      # Auto-reset when nobody mines it
+      inactive:
+        # -1 disables inactive reset
         time: -1
-        message: "&7Block was healed, because nobody mined it for 5 minutes. You lost %breaks% breaks"
-      onrestart: true # block will automatically reset when the server or plugin are restarted
+        message: '&7Block was healed, because nobody mined it for 5 minutes. You lost
+          %breaks% breaks'
+
     tool:
+      # Tool type rules:
+      # Default is denied, listed pickaxes are allowed.
       types:
-      - "default: DENIED"
-      - "STONE_.*: ALLOWED"
+        - default:DENIED
+        - WOODEN_PICKAXE:ALLOWED
+        - STONE_PICKAXE:ALLOWED
+        - IRON_PICKAXE:ALLOWED
+        - DIAMOND_PICKAXE:ALLOWED
+        - NETHERITE_PICKAXE:ALLOWED
+
       enchantments:
-        default: DENIED
+        # Missing enchantments are allowed.
+        # If enchantment exists, it must match the allowed range below.
+        default: ALLOWED
+
         unbreaking:
-          level: 4
           type: ALLOWED
+          level: 1-3
+
         efficiency:
-          level: 4-5
           type: ALLOWED
+          level: 1-5
+
       names:
-        "default": DENIED
-        "Test name": ALLOWED
+        # No display-name restriction by default
+        default: ALLOWED
+
     rewards:
-      reward_name:
+      # Top 1 reward
+      reward_top_1:
         type: top
-        place: 1
+        place: '1'
         commands:
-          - "10;give %player% diamond" # chance;command
-          - "100;give %player% iron_ingot"
-      reward1:
+          - 100;give %player% diamond
+
+      # Top 1-3 reward
+      reward_top_1_3:
         type: top
         place: 1-3
         commands:
-          - "10;give %player% diamond" # chance;command
-          - "100;give %player% iron_ingot"
-      reward2:
+          - 100;give %player% iron_ingot
+
+      # Every 5 breaks
+      reward_break_interval:
         type: break
-        interval: 5 # every 5 breaks the player will receive reward
+        interval: '5'
         commands:
-          - "100;give %player% iron_nugget"
-      reward3:
+          - 100;give %player% iron_nugget
+
+      # Last hit reward
+      reward_last_hit:
         type: break
-        condition: less than 5
+        condition: last
         commands:
-          - "100;give %player% iron_nugget"
-      reward4:
-        type: break
-        condition: last # player who breaks the block as last (before it has 0 health) will receive this reward
-        commands:
-          - "100;give %player% iron_nugget"
-      reward5:
-        type: break_count
-        from: 10
-        to: 50
-        commands:
-          - "100;give %player% iron_nugget"
+          - 100;give %player% gold_nugget

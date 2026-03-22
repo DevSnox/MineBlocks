@@ -3,6 +3,7 @@ package cz.raixo.blocks;
 import co.aikar.commands.BukkitCommandManager;
 import co.aikar.commands.MessageType;
 import cz.raixo.blocks.acf.ColorsFormatter;
+import cz.raixo.blocks.block.BlockFactory;
 import cz.raixo.blocks.block.MineBlock;
 import cz.raixo.blocks.block.rewards.offline.OfflineRewardsStorage;
 import cz.raixo.blocks.commands.MBCommand;
@@ -37,6 +38,8 @@ public class MineBlocksPlugin extends JavaPlugin {
     private MineBlocksConfig configuration;
     private IntegrationManager integrationManager;
     private final BlockRegistry blockRegistry = new BlockRegistry();
+    @Getter
+    private BlockFactory blockFactory;
     private BukkitCommandManager commandManager;
     private EditListener editValuesListener;
     private File storageFolder;
@@ -49,12 +52,18 @@ public class MineBlocksPlugin extends JavaPlugin {
         offlineRewards = new OfflineRewardsStorage(storageFolder);
         Gui.enable(this);
         saveDefaultConfig();
+
+        this.blockFactory = new BlockFactory(this);
+
+        // Commands
         commandManager = new BukkitCommandManager(this);
         commandManager.usePerIssuerLocale(false);
         for (MessageType messageType : List.of(MessageType.HELP, MessageType.ERROR, MessageType.SYNTAX, MessageType.INFO)) {
             commandManager.setFormat(messageType, new ColorsFormatter());
         }
         commandManager.registerCommand(new MBCommand(this));
+
+        // Listeners
         getServer().getScheduler().runTaskLater(this, () -> {
             editValuesListener = new EditListener(this);
             getServer().getPluginManager().registerEvents(editValuesListener, this);
@@ -74,13 +83,25 @@ public class MineBlocksPlugin extends JavaPlugin {
             return;
         }
         for (MineBlock block : configuration.getBlocksConfig().getBlocks(this)) {
+            if (block.getId().equalsIgnoreCase("_template")) {
+                blockRegistry.setTemplate(block); continue;
+            }
+
             blockRegistry.register(block);
         }
+
+        if (blockRegistry.getTemplate() == null) {
+            logWarn("Template block '_template' was not loaded");
+        } else {
+            logInfo("Loaded template block: " + blockRegistry.getTemplate().getId());
+        }
+
         logInfo("Loaded blocks from the config: {0}",
                 blockRegistry.getBlocks().stream()
                         .map(MineBlock::getId)
                         .collect(Collectors.joining(", "))
         );
+
         logInfo("MineBlocks enabled successfully!");
         getServer().getScheduler().runTask(this, () -> VersionUtil.getCurrentVersion().thenAccept(s -> {
             String pluginVersion = getDescription().getVersion();
